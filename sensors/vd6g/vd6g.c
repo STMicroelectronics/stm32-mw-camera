@@ -114,6 +114,9 @@
 #define VD6G_REG_MIN_AG_CODED                0x097E
   #define VD6G_REG_MIN_AG_CODED_MASK         0x001f
 
+#define VD6G_REG_CONTEXT_REPEAT_COUNT        0x048c
+#define VD6G_REG_NEXT_CONTEXT                0x048E
+
 #define VD6G_TARGET_PLL                      804000000UL
 
 #define M_HZ                                 (1000 * 1000)
@@ -612,8 +615,14 @@ static int VD6G_SetExposureModeInternal(VD6G_Ctx_t *ctx, VD6G_ExposureMode_t mod
       (mode != VD6G_EXPOSURE_MANUAL)) {
     return -1;
   }
+  // Hack to use fixed exposure for testing
+  mode = VD6G_EXPOSURE_MANUAL;
 
   ret = ctx->write8(ctx, VD6G_REG_EXP_MODE, mode);
+  VD6G_TraceError(ctx, ret);
+
+  /* Setup context 1 with same exposure mode MANUAL */
+  ret = ctx->write8(ctx, VD6G_REG_EXP_MODE + 72, mode);
   VD6G_TraceError(ctx, ret);
 
   return 0;
@@ -627,6 +636,12 @@ static int VD6G_Gpios(VD6G_Ctx_t *ctx)
 
   for (i = 0; i < VD6G_GPIO_NB; i++) {
     ret = ctx->write8(ctx, VD6G_REG_GPIO_x_CTRL(i), drv_ctx->config_save.gpio_ctrl[i]);
+    VD6G_TraceError(ctx, ret);
+  }
+
+  /* Apply same GPIO config to context 1 */
+  for (i = 0; i < VD6G_GPIO_NB; i++) {
+    ret = ctx->write8(ctx, VD6G_REG_GPIO_x_CTRL(i) + 72, drv_ctx->config_save.gpio_ctrl[i]);
     VD6G_TraceError(ctx, ret);
   }
 
@@ -826,6 +841,20 @@ static int VD6G_SetupSize(VD6G_Ctx_t *ctx)
   ret = ctx->write16(ctx, VD6G_REG_OUT_ROI_Y_END, mode->crop.top + mode->crop.height - 1);
   VD6G_TraceError(ctx, ret);
 
+  /* Setup Context 1 with same size as context 0 */
+  ret = ctx->write8(ctx, VD6G_REG_READOUT_CTRL + 72, mode->bin_mode);
+  VD6G_TraceError(ctx, ret);
+
+  ret = ctx->write16(ctx, VD6G_REG_OUT_ROI_X_START + 72, mode->crop.left);
+  VD6G_TraceError(ctx, ret);
+  ret = ctx->write16(ctx, VD6G_REG_OUT_ROI_X_END + 72, mode->crop.left + mode->crop.width - 1);
+  VD6G_TraceError(ctx, ret);
+
+  ret = ctx->write16(ctx, VD6G_REG_OUT_ROI_Y_START + 72, mode->crop.top);
+  VD6G_TraceError(ctx, ret);
+  ret = ctx->write16(ctx, VD6G_REG_OUT_ROI_Y_END + 72, mode->crop.top + mode->crop.height - 1);
+  VD6G_TraceError(ctx, ret);
+
   return 0;
 }
 
@@ -843,6 +872,10 @@ static int VD6G_SetupFrameRate(VD6G_Ctx_t *ctx)
   frame_length = VD6G_PIXEL_CLOCK / (line_length * drv_ctx->config_save.frame_rate);
   VD6G_dbg(ctx, 0, "Set frame_length to %d to reach %d fps\n", frame_length, drv_ctx->config_save.frame_rate);
   ret = ctx->write16(ctx, VD6G_FRAME_LENGTH, frame_length);
+  VD6G_TraceError(ctx, ret);
+
+  /* Setup context 1 frame_length same as context 0 */
+  ret = ctx->write16(ctx, VD6G_FRAME_LENGTH + 72, frame_length);
   VD6G_TraceError(ctx, ret);
 
   return 0;
@@ -1121,6 +1154,18 @@ int VD6G_Start(VD6G_Ctx_t *ctx)
   if (ret)
     return ret;
 
+  /* Setup context management to alternate between context 0 and context 1 */
+  ret = ctx->write16(ctx, VD6G_REG_NEXT_CONTEXT, 1);
+  VD6G_TraceError(ctx, ret);
+  ret = ctx->write16(ctx, VD6G_REG_NEXT_CONTEXT + 72, 0);
+  VD6G_TraceError(ctx, ret);
+
+  /* Setup context management to context 0 and context 1 capture 1 frame */
+  ret = ctx->write16(ctx, VD6G_REG_CONTEXT_REPEAT_COUNT, 1);
+  VD6G_TraceError(ctx, ret);
+  ret = ctx->write16(ctx, VD6G_REG_CONTEXT_REPEAT_COUNT + 72, 1);
+  VD6G_TraceError(ctx, ret);
+
   ret = VD6G_StartStreaming(ctx);
   if (ret)
     return ret;
@@ -1353,7 +1398,12 @@ int VD6G_SetExposureTime(VD6G_Ctx_t *ctx, int exposure_us)
   if (ret)
     return ret;
 
-  ret = ctx->write16(ctx, VD6G_REG_MANUAL_COARSE_EXP, CEIL(1000 * exposure_us / line_time_in_ns));
+  /* Context 0 with hardcoded 13ms exposure */
+  ret = ctx->write16(ctx, VD6G_REG_MANUAL_COARSE_EXP, CEIL(1000 * 13000 /* exposure_us */ / line_time_in_ns));
+  VD6G_TraceError(ctx, ret);
+
+  /* Context 1 with hardcoded 1ms exposure */
+  ret = ctx->write16(ctx, VD6G_REG_MANUAL_COARSE_EXP + 72, CEIL(1000 * 1000 /* exposure_us */ / line_time_in_ns));
   VD6G_TraceError(ctx, ret);
 
   return 0;
