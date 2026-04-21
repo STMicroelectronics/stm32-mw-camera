@@ -1398,12 +1398,12 @@ int VD6G_SetExposureTime(VD6G_Ctx_t *ctx, int exposure_us)
   if (ret)
     return ret;
 
-  /* Context 0 with hardcoded 13ms exposure */
+  /* Context 0 with hardcoded 13ms exposure (normal exposure) */
   ret = ctx->write16(ctx, VD6G_REG_MANUAL_COARSE_EXP, CEIL(1000 * 13000 /* exposure_us */ / line_time_in_ns));
   VD6G_TraceError(ctx, ret);
 
-  /* Context 1 with hardcoded 1ms exposure */
-  ret = ctx->write16(ctx, VD6G_REG_MANUAL_COARSE_EXP + 72, CEIL(1000 * 1000 /* exposure_us */ / line_time_in_ns));
+  /* Context 1 with hardcoded 1ms exposure (dark exposure) */
+  ret = ctx->write16(ctx, VD6G_REG_MANUAL_COARSE_EXP + 72, CEIL(1000 * 1300 /* exposure_us */ / line_time_in_ns));
   VD6G_TraceError(ctx, ret);
 
   return 0;
