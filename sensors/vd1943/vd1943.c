@@ -368,6 +368,9 @@ static int VD1943_GoToBootState(VD1943_Ctx_t *ctx)
 {
   int ret;
 
+  ret = ctx->write32(ctx, VD1943_REG_EXT_CLOCK, ctx->ctx.config_save.ext_clock_freq_in_hz);
+  VD1943_TraceError(ctx, ret);
+
   ret = VD1943_ApplyCmdAndWait(ctx, VD1943_REG_SYSTEM_UP, VD1943_CMD_START_SENSOR);
   if (ret)
     return ret;
@@ -428,12 +431,7 @@ static int VD1943_ApplyFwPatch(VD1943_Ctx_t *ctx)
 
 static int VD1943_GoToStandbyState(VD1943_Ctx_t *ctx)
 {
-  struct drv_vd1943_ctx *drv_vd1943_ctx = &ctx->ctx;
   int ret;
-
-  /* Need to setup input clock before boot */
-  ret = ctx->write32(ctx, VD1943_REG_EXT_CLOCK, drv_vd1943_ctx->config_save.ext_clock_freq_in_hz);
-  VD1943_TraceError(ctx, ret);
 
   ret = VD1943_ApplyCmdAndWait(ctx, VD1943_REG_BOOT, VD1943_CMD_END_BOOT);
   if (ret)
@@ -1221,15 +1219,18 @@ static int VD1943_SetupPatGen(VD1943_Ctx_t *ctx)
 static int VD1943_Gpios(VD1943_Ctx_t *ctx)
 {
   struct drv_vd1943_ctx *drv_vd1943_ctx = &ctx->ctx;
+  uint8_t gpio_en = 0;
   int ret;
   int i;
 
   for (i = 0; i < VD1943_GPIO_NB; i++) {
     ret = ctx->write8(ctx, VD1943_REG_GPIO_x_CTRL(i), drv_vd1943_ctx->config_save.gpios[i].gpio_ctrl);
     VD1943_TraceError(ctx, ret);
-    ret = ctx->write8(ctx, VD1943_REG_GPIO_CTRL(0), drv_vd1943_ctx->config_save.gpios[i].enable);
-    VD1943_TraceError(ctx, ret);
+    gpio_en |= (drv_vd1943_ctx->config_save.gpios[i].enable & 1) << i;
   }
+
+  ret = ctx->write8(ctx, VD1943_REG_GPIO_CTRL(0), gpio_en);
+  VD1943_TraceError(ctx, ret);
 
   return 0;
 }
@@ -1487,9 +1488,9 @@ int VD1943_Init(VD1943_Ctx_t *ctx, VD1943_Config_t *config)
   drv_vd1943_ctx->digital_gain = 0x100;
 
   ctx->shutdown_pin(ctx, 0);
-  ctx->delay(ctx, 10);
+  ctx->delay(ctx, 2);
   ctx->shutdown_pin(ctx, 1);
-  ctx->delay(ctx, 10);
+  ctx->delay(ctx, 12);
 
   ret = VD1943_CheckConfig(ctx, config);
   if (ret)

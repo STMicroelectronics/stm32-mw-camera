@@ -139,6 +139,8 @@ typedef struct
 typedef struct
 {
   uint32_t CSI_PHYBitrate;
+  /* Frequency of the clock source feeding the sensor. Board dependent. 0 selects VD1943_DEFAULT_CLOCK_FREQ. */
+  uint32_t ext_clock_freq_in_hz;
   cmw_vd1943_stream_mode_config_t sensor_stream_mode; /* to select different image processing settings in the driver, if supported by the sensor */
 } CMW_VD1943_config_t;
 

@@ -414,7 +414,7 @@ static int CMW_IMX335_Probe(CMW_IMX335_t *io_ctx, CMW_Sensor_if_t *imx335_if)
   }
   if (id != IMX335_CHIP_ID)
   {
-      ret = CMW_ERROR_UNKNOWN_COMPONENT;
+    ret = CMW_ERROR_UNKNOWN_COMPONENT;
   }
 
   memset(imx335_if, 0, sizeof(*imx335_if));

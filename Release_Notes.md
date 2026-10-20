@@ -34,7 +34,7 @@ This middleware simplifies the development process for applications that require
 | ov5640 driver  | v4.0.2-cmw-patch-2       | [release notes](sensors/ov5640/Release_Notes.html)
 | vd6g driver    | v1.1.0                   |
 | vd55g1 driver  | v1.1.0                   |
-| vd1943 driver  | v1.0.1                   |
+| vd1943 driver  | v1.0.2                   |
 | imx477 driver  | v1.0.0                   |
 
 ## Supported Devices and Boards
@@ -43,6 +43,11 @@ This middleware simplifies the development process for applications that require
 - MB1939 STM32N6570-DK revC
 
 ## Update history
+
+### V2.0.1 / September 2026
+
+- Support new version VD1943
+- Fix bug GPIO VD1943
 
 ### V2.0.0 / September 2026
 

@@ -207,7 +207,7 @@ static void CMW_OV5640_PowerOn(CMW_OV5640_t *io_ctx)
   io_ctx->Delay(200); /* NRST signals asserted during 200ms */
   /* De-assert the camera STANDBY pin (active high) */
   io_ctx->ShutdownPin(1);  /* Disable MB1723 2V8 signal  */
-	io_ctx->Delay(20);     /* NRST de-asserted during 20ms */
+  io_ctx->Delay(20);     /* NRST de-asserted during 20ms */
 }
 
 static int CMW_OV5640_Probe(CMW_OV5640_t *io_ctx, CMW_Sensor_if_t *ov5640_if)

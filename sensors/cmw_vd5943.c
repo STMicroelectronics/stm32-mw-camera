@@ -637,7 +637,7 @@ static void CMW_VD5943_PowerOn(CMW_VD5943_t *io_ctx)
   HAL_Delay(200);   /* NRST signals asserted during 200ms */
   /* De-assert the camera STANDBY pin (active high) */
   io_ctx->ShutdownPin(1);  /* Disable MB1723 2V8 signal  */
-	HAL_Delay(20);     /* NRST de-asserted during 20ms */
+  HAL_Delay(20);     /* NRST de-asserted during 20ms */
 }
 
 static int CMW_VD5943_Probe(CMW_VD5943_t *io_ctx, CMW_Sensor_if_t *vd5943_if)

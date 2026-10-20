@@ -802,7 +802,8 @@ static int32_t CMW_VD1943_Init(void *io_ctx, CMW_Sensor_Init_t *initSensor, void
   }
 
   config.image_processing_mode = mode;
-  config.ext_clock_freq_in_hz = 25000000;
+  config.ext_clock_freq_in_hz = sensor_config->ext_clock_freq_in_hz ? sensor_config->ext_clock_freq_in_hz
+                                                                 : VD1943_DEFAULT_CLOCK_FREQ;
   config.flip_mirror_mode = CMW_VD1943_getMirrorFlipConfig(initSensor->mirrorFlip);
   config.patgen = VD1943_PATGEN_DISABLE;
   /* setup csi2 itf */
@@ -870,6 +871,7 @@ void CMW_VD1943_SetDefaultSensorValues(void *sensor_config)
   assert(sensor_config != NULL);
   CMW_VD1943_config_t *vd1943_config = (CMW_VD1943_config_t *)sensor_config;
   vd1943_config->CSI_PHYBitrate = VD1943_DEFAULT_DATARATE;
+  vd1943_config->ext_clock_freq_in_hz = VD1943_DEFAULT_CLOCK_FREQ;
   vd1943_config->sensor_stream_mode.shutter_type = CMW_VD1943_ROLLING_SHUTTER;
   vd1943_config->sensor_stream_mode.pixel_depth = CMW_VD1943_SENSOR_PIXEL_DEPTH_12;
   vd1943_config->sensor_stream_mode.pixel_pattern = CMW_VD1943_SENSOR_PIXEL_PATTERN_GBRG;
@@ -1018,7 +1020,7 @@ static void CMW_VD1943_PowerOn(CMW_VD1943_t *io_ctx)
   HAL_Delay(200);   /* NRST signals asserted during 200ms */
   /* De-assert the camera STANDBY pin (active high) */
   io_ctx->ShutdownPin(1);  /* Disable MB1723 2V8 signal  */
-	HAL_Delay(20);     /* NRST de-asserted during 20ms */
+  HAL_Delay(20);     /* NRST de-asserted during 20ms */
 }
 
 static int CMW_VD1943_Probe(CMW_VD1943_t *io_ctx, CMW_Sensor_if_t *vd1943_if)

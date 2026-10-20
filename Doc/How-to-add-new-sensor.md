@@ -103,7 +103,7 @@ Nota: The common sensor interface `CMW_Sensor_if_t` is defined in [cmw_sensors_i
   * @param  sensor_config sensor config to fill (type: CMW_SENSORNAME_config_t)
   * @retval Component status
   */
-	void CMW_SENSORNAME_SetDefaultSensorValues(void *sensor_config)
+  void CMW_SENSORNAME_SetDefaultSensorValues(void *sensor_config)
 ```
 
 Nota: All those prototypes are in the [cmw_sensor_template.h](../sensors/cmw_sensor_template.h). You can find real example in the existing sensors.
